@@ -69,6 +69,7 @@ fi
     --with-boost-libdir="${BOOST_ROOT}/lib" \
     --with-expat="${PREFIX}" \
     --with-cgal="${PREFIX}" \
+    --enable-tbb \
     --disable-debug \
     --disable-dependency-tracking \
     PYTHON=${PYTHON} \
