@@ -24,6 +24,8 @@ libboost_devel:
 - '1.90'
 libboost_python_devel:
 - '1.90'
+liblzma_devel:
+- '5'
 microarch_level:
 - '4'
 numpy:
@@ -36,5 +38,7 @@ python:
 - 3.15.* *_cp315
 target_platform:
 - linux-64
+tbb_devel:
+- '2023'
 zlib:
 - '1'
