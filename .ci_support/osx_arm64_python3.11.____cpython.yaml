@@ -18,6 +18,8 @@ libboost_devel:
 - '1.90'
 libboost_python_devel:
 - '1.90'
+liblzma_devel:
+- '5'
 llvm_openmp:
 - '22'
 macos_machine:
@@ -34,5 +36,7 @@ python:
 - 3.11.* *_cpython
 target_platform:
 - osx-arm64
+tbb_devel:
+- '2023'
 zlib:
 - '1'
