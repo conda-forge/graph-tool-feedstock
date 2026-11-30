@@ -1,5 +1,5 @@
-{% set version = "4.0" %}
-{% set sha1 = "6e547ee6b125fe8168dde65cf2a5d4fd79ac73fc" %}
+{% set version = "4.1" %}
+{% set sha1 = "9b34798a0ea4f767dd2ee10c9870fb425d038c07" %}
 {% set build = 0 %}
 
 package:
