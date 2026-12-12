@@ -1,15 +1,16 @@
 {% set version = "4.5" %}
-{% set sha1 = "3d1fba69ac75888308cccac710f7fe04ba1635e8" %}
 {% set build = 0 %}
 
 package:
   name: graph-tool-suite
   version: "{{ version }}"
 
+# For testing the CI: the current master branch of the git repository, instead
+# of the release tarball (the build runs autogen.sh)
 source:
-  fn: graph-tool-{{ version }}.tar.bz2
-  url: https://downloads.skewed.de/graph-tool/graph-tool-{{ version }}.tar.bz2
-  sha1: {{ sha1 }}
+  git_url: https://git.skewed.de/count0/graph-tool.git
+  git_rev: master
+  git_depth: 1
 
   patches:
     # Don't let configure test the python configuration via a test module;
