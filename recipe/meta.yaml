@@ -1,5 +1,5 @@
-{% set version = "4.4" %}
-{% set sha1 = "6e3ef5abef1383ec8dd8f2ef52beabdeb9ff02de" %}
+{% set version = "4.5" %}
+{% set sha1 = "3d1fba69ac75888308cccac710f7fe04ba1635e8" %}
 {% set build = 0 %}
 
 package:
@@ -128,11 +128,27 @@ outputs:
         - gtk3
         - pygobject
         - matplotlib-base
+    # The full test suite of the source tarball, with the slow tests (not in
+    # the microarch_level 4 builds, since the runners may lack AVX-512)
     test:
+      source_files:
+        - test                        # [microarch_level < 4]
       files:
-        - test_all_imports.py         # [microarch_level < 4]
+        - run_test_suite.sh           # [microarch_level < 4]
+      # The modules imported by the test suite (the last ones are also run
+      # dependencies)
+      requires:
+        - pytest                      # [microarch_level < 4]
+        - pytest-xdist                # [microarch_level < 4]
+        - hypothesis                  # [microarch_level < 4]
+        - numpy                       # [microarch_level < 4]
+        - scipy >=1.0                 # [microarch_level < 4]
+        - matplotlib-base             # [microarch_level < 4]
+        - pycairo                     # [microarch_level < 4]
+        - pygobject                   # [microarch_level < 4]
+        - gtk3                        # [microarch_level < 4]
       commands:
-        - python test_all_imports.py  # [microarch_level < 4]
+        - bash run_test_suite.sh      # [microarch_level < 4]
 
 about:
   home: https://graph-tool.skewed.de/
