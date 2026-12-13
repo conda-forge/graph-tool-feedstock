@@ -6,8 +6,13 @@ if [[ ${target_platform} = osx* ]]; then
     export CXX=clang++
 fi
 
+# The headers of the dependencies (Boost, CGAL, ...) are included as system
+# headers, so that the compiler does not report the warnings in them; the
+# compilers then ignore the -I of the same directory (from conda and from
+# configure).
+export CPPFLAGS="${CPPFLAGS} -isystem ${PREFIX}/include"
+
 # We do want -O3 (the default CXXFLAGS imposes -O2)
-export CPPFLAGS="${CPPFLAGS} -I${PREFIX}/include"
 export CXXFLAGS="${CXXFLAGS} -std=gnu++23 -O3"
 export LDFLAGS="${LDFLAGS} -L${PREFIX}/lib"
 
@@ -37,6 +42,10 @@ if [[ $target_platform == osx* ]]; then
     # https://github.com/conda-forge/graph-tool-feedstock/pull/111#issuecomment-1614192174
     # https://conda-forge.org/docs/maintainer/knowledge_base.html#newer-c-features-with-old-sdk
     export CXXFLAGS="${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY"
+    # configure adds -fno-semantic-interposition, which clang ignores for
+    # macOS (Mach-O has no symbol interposition), with a warning for every
+    # compilation
+    export CXXFLAGS="${CXXFLAGS} -Wno-unused-command-line-argument"
 fi
 
 if [[ "${microarch_level}" == "4" ]]; then
