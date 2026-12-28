@@ -158,7 +158,8 @@ outputs:
       commands:
         # The wheel for pip; if it fails, only the builds of pull requests do,
         # but not the release of the conda packages
-        - bash run_wheel.sh || [[ "${IS_PR_BUILD}" != "True" ]]  # [osx and py >= 312]
+        # (test, since [[ ]] does not stop the script with the bash of macOS)
+        - bash run_wheel.sh || test "${IS_PR_BUILD}" != "True"  # [osx and py >= 312]
 
 about:
   home: https://graph-tool.skewed.de/

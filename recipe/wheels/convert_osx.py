@@ -219,6 +219,24 @@ def share_cairo(path):
         f.write(data)
 
 
+def separate_openmp(path):
+    """Let the OpenMP library be loaded together with other copies of it.
+
+    The library registers itself in the process under a fixed name, and aborts
+    if there is another copy already, e.g. that of PyTorch or of the numpy of
+    conda. On macOS the copies don't interfere, since the functions are searched
+    only in the library that was given to the linker, and the one in the wheel
+    is used only by graph-tool. It is therefore registered under another name.
+    """
+    with open(path, "rb") as f:
+        data = f.read()
+    name = b"\0__KMP_REGISTERED_LIB_%d\0"
+    if data.count(name) != 1:
+        raise RuntimeError(f"{path}: name of the registration not found")
+    with open(path, "wb") as f:
+        f.write(data.replace(name, name.replace(b"KMP", b"GRT")))
+
+
 def relocate(path, libs):
     """Make ``path`` refer to the libraries in the folder ``libs``."""
     commands = tool("llvm-otool", "-l", path)
@@ -284,6 +302,8 @@ def convert(package, libraries, version, python, output, tmp):
 
     for path in modules:
         tool("llvm-strip", "-x", path)
+    # before relocate(), which renews the signatures
+    separate_openmp(os.path.join(libs, "libomp.dylib"))
     for path in modules + glob.glob(libs + "/*"):
         if ("/_vendor/cairo/" not in path
             and CAIRO in map(os.path.basename, needed(path))):

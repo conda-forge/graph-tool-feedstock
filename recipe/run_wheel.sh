@@ -14,15 +14,26 @@ package=("${CONDA_BLD_PATH}"/osx-arm64/graph-tool-base-"${PKG_VERSION}"-py"${CON
 python wheels/convert_osx.py "${package[0]}" "${output}"
 wheel="${output}/graph_tool-${PKG_VERSION}-cp${CONDA_PY}-cp${CONDA_PY}-macosx_11_0_arm64.whl"
 
-# The environment has priority over the packages of conda, so that this tests
-# the graph-tool of the wheel
+# The first environment has priority over the packages of conda, so that this
+# tests the graph-tool of the wheel; the second one is that of a user without
+# pycairo, with the dependencies from PyPI
 python -m venv --system-site-packages env-gtk
 env-gtk/bin/pip install --no-index --no-deps --ignore-installed "${wheel}"
-env-gtk/bin/python -c "import sys, graph_tool; assert graph_tool.__file__.startswith(sys.prefix)"
-env-gtk/bin/python wheels/test_wheel.py
-(cd test && GT_TEST_PROFILE=ci ../env-gtk/bin/python -m pytest -n 4 --threads=1 test_draw.py test_structure_cores.py test_spectral.py)
-
-# As installed by a user without pycairo, with the dependencies from PyPI
 python -m venv env
 env/bin/pip install "${wheel}"
-env/bin/python wheels/test_wheel.py
+
+# All tests are run, even if one fails
+failed=()
+env-gtk/bin/python -c "import sys, graph_tool; assert graph_tool.__file__.startswith(sys.prefix)" || failed+=("import")
+env-gtk/bin/python wheels/test_wheel.py || failed+=("short test with GTK")
+pushd test
+GT_TEST_PROFILE=ci ../env-gtk/bin/python -m pytest -n 4 --threads=1 test_draw.py test_structure_cores.py test_spectral.py || failed+=("test suite")
+popd
+env/bin/python wheels/test_wheel.py || failed+=("short test without GTK")
+
+set +x
+if test "${#failed[@]}" -gt 0; then
+    printf 'WHEEL FAILED: %s\n' "${failed[@]}"
+    exit 1
+fi
+echo "WHEEL PASSED"
