@@ -1,5 +1,5 @@
-{% set version = "4.6" %}
-{% set sha1 = "a7d41711032d5f8f554b97c2a486ca0a48994d5d" %}
+{% set version = "4.7" %}
+{% set sha1 = "7e45162df240638cd98bf48d122d55f65b46b125" %}
 {% set build = 0 %}
 
 package:
@@ -140,7 +140,8 @@ outputs:
       requires:
         - pytest                      # [microarch_level < 4]
         - pytest-xdist                # [microarch_level < 4]
-        - hypothesis                  # [microarch_level < 4]
+        # versions 6.177.1 to 6.177.5 don't accept the label argument of draw()
+        - hypothesis !=6.177.1,!=6.177.2,!=6.177.3,!=6.177.4,!=6.177.5  # [microarch_level < 4]
         - numpy                       # [microarch_level < 4]
         - scipy >=1.0                 # [microarch_level < 4]
         - matplotlib-base             # [microarch_level < 4]
