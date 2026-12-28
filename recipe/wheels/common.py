@@ -18,8 +18,8 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-"""Common parts of the wheels for Linux (pack_linux.py) and macOS
-(convert_osx.py)."""
+"""Common parts of the wheels for GNU/Linux (pack_linux.py) and macOS
+(convert_osx.py, in the feedstock of conda-forge)."""
 
 import base64
 import csv

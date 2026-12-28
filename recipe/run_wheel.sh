@@ -1,10 +1,12 @@
 #!/bin/bash
 
 # Converts the package that was just built into a wheel for pip, and tests it,
-# with the pycairo and GTK of conda, and without any. The files in wheels/ are
-# copies of those in release/wheels of graph-tool. The wheel is written next to
-# the conda packages, in a folder that is stored with them ("osx-*", see
-# .scripts/create_conda_build_artifacts.sh), but it is not uploaded.
+# with the pycairo and GTK of conda, and without any. Of the files in wheels/,
+# convert_osx.py exists only here, and the others are the same as in
+# release/wheels of graph-tool, which has the scripts of the wheels for
+# GNU/Linux. The wheel is written next to the conda packages, in a folder that is
+# stored with them ("osx-*", see .scripts/create_conda_build_artifacts.sh), but
+# it is not uploaded.
 
 set -ex
 
