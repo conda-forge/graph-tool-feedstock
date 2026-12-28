@@ -26,6 +26,19 @@ env-gtk/bin/pip install --no-index --no-deps --ignore-installed "${wheel}"
 python -m venv env
 env/bin/pip install "${wheel}"
 
+# TEMPORARY: the interactive window without the SVG plugin, as published, and
+# with the correction of graph-tool that ignores the missing icon
+set +e
+gdk-pixbuf-query-loaders | grep -i svg && echo "ICON: the SVG plugin is registered"
+env-gtk/bin/python -X faulthandler wheels/test_wheel.py
+echo "ICON: exit status without the correction: $?"
+patch "$(env-gtk/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/graph_tool/draw/gtk_draw.py" wheels/icon.patch
+echo "ICON: exit status of patch: $?"
+env-gtk/bin/python -X faulthandler wheels/test_wheel.py
+status=$?
+echo "ICON: exit status with the correction: ${status}"
+exit ${status}
+
 # The SVG plugin of librsvg, needed for the icon of the interactive window, is
 # not registered by conda on macOS: gdk-pixbuf searches for "*.so", but its name
 # ends in ".dylib". The paths are made absolute, since they would be relative to
