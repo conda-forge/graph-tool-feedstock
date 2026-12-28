@@ -11,7 +11,9 @@ set -ex
 output="${CONDA_BLD_PATH}/osx-wheels"
 package=("${CONDA_BLD_PATH}"/osx-arm64/graph-tool-base-"${PKG_VERSION}"-py"${CONDA_PY}"h*.conda)
 
-python wheels/convert_osx.py "${package[0]}" "${output}"
+# The tools of LLVM are hard links to the package cache, and macOS sometimes
+# searches their libraries from there, where they are not found
+DYLD_FALLBACK_LIBRARY_PATH="${PREFIX}/lib" python wheels/convert_osx.py "${package[0]}" "${output}"
 wheel="${output}/graph_tool-${PKG_VERSION}-cp${CONDA_PY}-cp${CONDA_PY}-macosx_11_0_arm64.whl"
 
 # The first environment has priority over the packages of conda, so that this
