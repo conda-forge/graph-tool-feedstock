@@ -26,9 +26,10 @@ env/bin/pip install "${wheel}"
 
 # The SVG plugin of librsvg, needed for the icon of the interactive window, is
 # not registered by conda on macOS: gdk-pixbuf searches for "*.so", but its name
-# ends in ".dylib"
+# ends in ".dylib". The paths are made absolute, since they would be relative to
+# the virtual environment.
 export GDK_PIXBUF_MODULE_FILE="${PWD}/loaders.cache"
-gdk-pixbuf-query-loaders "${PREFIX}"/lib/gdk-pixbuf-2.0/*/loaders/libpixbufloader* > "${GDK_PIXBUF_MODULE_FILE}"
+gdk-pixbuf-query-loaders "${PREFIX}"/lib/gdk-pixbuf-2.0/*/loaders/libpixbufloader* | sed "s|^\"lib/|\"${PREFIX}/lib/|" > "${GDK_PIXBUF_MODULE_FILE}"
 grep -i svg "${GDK_PIXBUF_MODULE_FILE}"
 
 # All tests are run, even if one fails
