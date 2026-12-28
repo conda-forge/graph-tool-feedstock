@@ -85,7 +85,7 @@ outputs:
         - zlib
         # zstd is not listed: it comes with libboost (iostreams), and listing
         # it would pin the runtime zstd to the newest version in host (1.6),
-        # which conflicts with python 3.14 and zstandard (built with 1.5)
+        # which conflicts with python 3.14 (built with 1.5)
         - liblzma-devel
         - tbb-devel
         - cairomm
@@ -97,7 +97,6 @@ outputs:
         - expat
         - scipy >=1.0
         - gmp
-        - zstandard
         - _x86_64-microarch-level {{ microarch_level }}  # [unix and x86_64 and microarch_level == 4]
 
     test:
