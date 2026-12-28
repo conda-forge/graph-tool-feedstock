@@ -134,6 +134,8 @@ outputs:
         - test                        # [microarch_level < 4]
       files:
         - run_test_suite.sh           # [microarch_level < 4]
+        - run_wheel.sh                # [osx]
+        - wheels/*                    # [osx]
       # The modules imported by the test suite (the last ones are also run
       # dependencies)
       requires:
@@ -147,8 +149,15 @@ outputs:
         - pycairo                     # [microarch_level < 4]
         - pygobject                   # [microarch_level < 4]
         - gtk3                        # [microarch_level < 4]
+        # tools for the conversion to a wheel
+        - llvm-tools                  # [osx]
+        - zstandard                   # [osx]
       commands:
         - bash run_test_suite.sh      # [microarch_level < 4]
+        # The wheel for pip; if it fails, only the builds of pull requests do,
+        # but not the release of the conda packages
+        # (test, since [[ ]] does not stop the script with the bash of macOS)
+        - bash run_wheel.sh || test "${IS_PR_BUILD}" != "True"  # [osx and py >= 312]
 
 about:
   home: https://graph-tool.skewed.de/
