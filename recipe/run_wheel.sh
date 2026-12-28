@@ -27,38 +27,11 @@ env/bin/pip install "${wheel}"
 # All tests are run, even if one fails
 failed=()
 env-gtk/bin/python -c "import sys, graph_tool; assert graph_tool.__file__.startswith(sys.prefix)" || failed+=("import")
-env-gtk/bin/python -X faulthandler wheels/test_wheel.py || failed+=("short test with GTK")
+env-gtk/bin/python wheels/test_wheel.py || failed+=("short test with GTK")
 pushd test
 GT_TEST_PROFILE=ci ../env-gtk/bin/python -m pytest -n 4 --threads=1 test_draw.py test_structure_cores.py test_spectral.py || failed+=("test suite")
 popd
-env/bin/python -X faulthandler wheels/test_wheel.py || failed+=("short test without GTK")
-
-# TEMPORARY: where does the short test with GTK crash, and does it also with the
-# graph-tool of conda?
-python -X faulthandler wheels/test_wheel.py || failed+=("CONTROL: short test with the conda package")
-cat > notwindow.py <<'EOF'
-import re
-s = open("wheels/test_wheel.py").read()
-open("nowindow.py", "w").write(s.replace('if hasattr(gt, "interactive_window")', "if False"))
-EOF
-python notwindow.py
-env-gtk/bin/python -X faulthandler nowindow.py || failed+=("DIAGNOSIS: without the window")
-OMP_NUM_THREADS=1 env-gtk/bin/python -X faulthandler wheels/test_wheel.py || failed+=("DIAGNOSIS: with one thread")
-sleep 15
-python - <<'EOF'
-import glob, json, os
-for f in sorted(glob.glob(os.path.expanduser("~/Library/Logs/DiagnosticReports/*.ips"))):
-    try:
-        d = json.loads(open(f).read().split("\n", 1)[1])
-        im = d["usedImages"]
-        print("CRASH", f, d.get("exception"), d.get("termination"))
-        t = d["threads"][d["faultingThread"]]
-        for x in t["frames"][:40]:
-            i = im[x["imageIndex"]]
-            print("   ", i.get("name"), "|", x.get("symbol"), x.get("symbolLocation"), "|", i.get("path"))
-    except Exception as e:
-        print("CRASH unreadable", f, e)
-EOF
+env/bin/python wheels/test_wheel.py || failed+=("short test without GTK")
 
 set +x
 if test "${#failed[@]}" -gt 0; then
