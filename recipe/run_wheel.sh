@@ -24,14 +24,21 @@ env-gtk/bin/pip install --no-index --no-deps --ignore-installed "${wheel}"
 python -m venv env
 env/bin/pip install "${wheel}"
 
+# The SVG plugin of librsvg, needed for the icon of the interactive window, is
+# not registered by conda on macOS: gdk-pixbuf searches for "*.so", but its name
+# ends in ".dylib"
+export GDK_PIXBUF_MODULE_FILE="${PWD}/loaders.cache"
+gdk-pixbuf-query-loaders "${PREFIX}"/lib/gdk-pixbuf-2.0/*/loaders/libpixbufloader* > "${GDK_PIXBUF_MODULE_FILE}"
+grep -i svg "${GDK_PIXBUF_MODULE_FILE}"
+
 # All tests are run, even if one fails
 failed=()
 env-gtk/bin/python -c "import sys, graph_tool; assert graph_tool.__file__.startswith(sys.prefix)" || failed+=("import")
-env-gtk/bin/python wheels/test_wheel.py || failed+=("short test with GTK")
+env-gtk/bin/python -X faulthandler wheels/test_wheel.py || failed+=("short test with GTK")
 pushd test
 GT_TEST_PROFILE=ci ../env-gtk/bin/python -m pytest -n 4 --threads=1 test_draw.py test_structure_cores.py test_spectral.py || failed+=("test suite")
 popd
-env/bin/python wheels/test_wheel.py || failed+=("short test without GTK")
+env/bin/python -X faulthandler wheels/test_wheel.py || failed+=("short test without GTK")
 
 set +x
 if test "${#failed[@]}" -gt 0; then

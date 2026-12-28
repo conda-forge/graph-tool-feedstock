@@ -222,19 +222,41 @@ def share_cairo(path):
 def separate_openmp(path):
     """Let the OpenMP library be loaded together with other copies of it.
 
-    The library registers itself in the process under a fixed name, and aborts
-    if there is another copy already, e.g. that of PyTorch or of the numpy of
-    conda. On macOS the copies don't interfere, since the functions are searched
-    only in the library that was given to the linker, and the one in the wheel
-    is used only by graph-tool. It is therefore registered under another name.
+    Other packages may bring their own copy, e.g. PyTorch or the numpy of conda.
+    There are two obstacles:
+
+    1. The library registers itself in the process under a fixed name, and
+       aborts if there is another copy already. It is given another name.
+
+    2. Although functions are otherwise searched only in the library that was
+       given to the linker, macOS merges the weak symbols (here instances of C++
+       templates) of all libraries, so that the threads of one copy would call
+       functions of the other one, and crash. The library is excluded from this;
+       its pointers refer to its own functions already.
     """
     with open(path, "rb") as f:
-        data = f.read()
+        data = bytearray(f.read())
     name = b"\0__KMP_REGISTERED_LIB_%d\0"
     if data.count(name) != 1:
         raise RuntimeError(f"{path}: name of the registration not found")
+    data = data.replace(name, name.replace(b"KMP", b"GRT"))
+
+    weak = 0x8000 | 0x10000  # MH_WEAK_DEFINES | MH_BINDS_TO_WEAK
+    flags = struct.unpack_from("<I", data, 24)[0]
+    struct.pack_into("<I", data, 24, flags & ~weak)
+    done = False
+    pos = 32
+    for _ in range(struct.unpack_from("<I", data, 16)[0]):
+        cmd, size = struct.unpack_from("<II", data, pos)
+        if cmd & 0x7fffffff == 0x22:  # LC_DYLD_INFO: weak_bind
+            struct.pack_into("<II", data, pos + 24, 0, 0)
+            done = True
+        pos += size
+    if not done:
+        raise RuntimeError(f"{path}: unknown format of the bindings")
+
     with open(path, "wb") as f:
-        f.write(data.replace(name, name.replace(b"KMP", b"GRT")))
+        f.write(data)
 
 
 def relocate(path, libs):
