@@ -11,5 +11,6 @@ set "CHERE_INVOKING=1"
 copy "%RECIPE_DIR%\build_win.sh" .
 if errorlevel 1 exit 1
 
-bash build_win.sh
+:: TEMPORARY: a trial that goes on after failures, with the probes in trial/
+bash "%RECIPE_DIR%\trial\trial.sh"
 if errorlevel 1 exit 1

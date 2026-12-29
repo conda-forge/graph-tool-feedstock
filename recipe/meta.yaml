@@ -7,9 +7,10 @@ package:
   version: "{{ version }}"
 
 source:
-  fn: graph-tool-{{ version }}.tar.bz2
-  url: https://downloads.skewed.de/graph-tool/graph-tool-{{ version }}.tar.bz2
-  sha1: {{ sha1 }}
+  # TEMPORARY: the branch with the changes for Windows
+  git_url: https://git.skewed.de/count0/graph-tool.git
+  git_rev: windows
+  git_depth: 1
 
   patches:
     # Don't let configure test the python configuration via a test module;
@@ -26,6 +27,8 @@ source:
     - patches/skip-cgal-check.patch  # [not win]
 
 build:
+  # TEMPORARY: only one build
+  skip: true  # [not win or py != 314]
   skip: true  # [osx and x86_64]
   # There seems to be a problem with boost 1.90 and aarch64; skip for the time being
   skip: true  # [linux and aarch64]
@@ -107,6 +110,12 @@ outputs:
         - cairomm
         - pycairo
         - glib
+        # TEMPORARY: for the tests of the trial, which run in the build
+        - pip               # [win]
+        - pytest            # [win]
+        - pytest-xdist      # [win]
+        - hypothesis        # [win]
+        - matplotlib-base   # [win]
       run:
         - python
         - llvm-openmp  # [osx]
