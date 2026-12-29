@@ -30,6 +30,7 @@ export CXX=clang++
 export AR=llvm-ar
 export NM=llvm-nm
 export RANLIB=llvm-ranlib
+export LD="$(cygpath -u "$(command -v lld-link)")"  # only for the checks of libtool
 
 export CFLAGS="-O3"
 export CXXFLAGS="-O3"
