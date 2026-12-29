@@ -277,6 +277,71 @@ jobs:
             resize_partitions: False
             runs_on: ['blacksmith-12vcpu-macos-latest']
             tools_install_dir: ~/miniforge3
+          - CONFIG: win_64_python3.11.____cpython
+            CONFIG_SHORT: win_64_python3.11.____cpython
+            CF_BUILD_PLATFORM: win-64
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: True
+            build_workspace_dir: D:\\bld\\
+            docker_run_args: 
+            free_disk_space: quick
+            os: windows
+            pagefile_size: 10
+            resize_partitions: False
+            runs_on: ['windows-2025-vs2026']
+            tools_install_dir: D:\Miniforge
+          - CONFIG: win_64_python3.12.____cpython
+            CONFIG_SHORT: win_64_python3.12.____cpython
+            CF_BUILD_PLATFORM: win-64
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: True
+            build_workspace_dir: D:\\bld\\
+            docker_run_args: 
+            free_disk_space: quick
+            os: windows
+            pagefile_size: 10
+            resize_partitions: False
+            runs_on: ['windows-2025-vs2026']
+            tools_install_dir: D:\Miniforge
+          - CONFIG: win_64_python3.13.____cp313
+            CONFIG_SHORT: win_64_python3.13.____cp313
+            CF_BUILD_PLATFORM: win-64
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: True
+            build_workspace_dir: D:\\bld\\
+            docker_run_args: 
+            free_disk_space: quick
+            os: windows
+            pagefile_size: 10
+            resize_partitions: False
+            runs_on: ['windows-2025-vs2026']
+            tools_install_dir: D:\Miniforge
+          - CONFIG: win_64_python3.14.____cp314
+            CONFIG_SHORT: win_64_python3.14.____cp314
+            CF_BUILD_PLATFORM: win-64
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: True
+            build_workspace_dir: D:\\bld\\
+            docker_run_args: 
+            free_disk_space: quick
+            os: windows
+            pagefile_size: 10
+            resize_partitions: False
+            runs_on: ['windows-2025-vs2026']
+            tools_install_dir: D:\Miniforge
+          - CONFIG: win_64_python3.15.____cp315
+            CONFIG_SHORT: win_64_python3.15.____cp315
+            CF_BUILD_PLATFORM: win-64
+            STORE_BUILD_ARTIFACTS: True
+            UPLOAD_PACKAGES: True
+            build_workspace_dir: D:\\bld\\
+            docker_run_args: 
+            free_disk_space: quick
+            os: windows
+            pagefile_size: 10
+            resize_partitions: False
+            runs_on: ['windows-2025-vs2026']
+            tools_install_dir: D:\Miniforge
     steps:
 
     - name: Checkout code
@@ -298,6 +363,14 @@ jobs:
         GHA_RUNS_ON: ${{ join(matrix.runs_on, ' ') }}
       run: |
         .scripts/create_pagefile.sh "${PAGEFILE_SIZE}"
+    - name: Configure page file on Windows
+      if: matrix.os == 'windows' && matrix.pagefile_size > 0
+      shell: cmd
+      env:
+        CONDA_BLD_PATH: ${{ matrix.build_workspace_dir }}
+        PAGEFILE_SIZE: ${{ matrix.pagefile_size }}
+      run: |
+        call ".scripts\create_pagefile.bat" %PAGEFILE_SIZE%
     - name: Configure binfmt_misc
       if: matrix.os == 'ubuntu'
       shell: bash
