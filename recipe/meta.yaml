@@ -10,7 +10,6 @@ source:
   # TEMPORARY: the branch with the changes for Windows
   git_url: https://git.skewed.de/count0/graph-tool.git
   git_rev: windows
-  git_depth: 1
 
   patches:
     # Don't let configure test the python configuration via a test module;
