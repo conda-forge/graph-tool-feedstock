@@ -115,6 +115,7 @@ outputs:
         - pytest-xdist      # [win]
         - hypothesis        # [win]
         - matplotlib-base   # [win]
+        - delvewheel        # [win]
       run:
         - python
         - llvm-openmp  # [osx]
@@ -160,7 +161,8 @@ outputs:
         - run_test_suite.sh           # [not win and microarch_level < 4]
         - run_test_suite.bat          # [win]
         - run_wheel.sh                # [osx]
-        - wheels/*                    # [osx]
+        - run_wheel.bat               # [win]
+        - wheels/*                    # [osx or win]
       # The modules imported by the test suite (the last ones are also run
       # dependencies)
       requires:
@@ -177,6 +179,7 @@ outputs:
         # tools for the conversion to a wheel
         - llvm-tools                  # [osx]
         - zstandard                   # [osx]
+        - delvewheel                  # [win]
       commands:
         - bash run_test_suite.sh      # [not win and microarch_level < 4]
         - call run_test_suite.bat     # [win]
@@ -184,6 +187,7 @@ outputs:
         # but not the release of the conda packages
         # (test, since [[ ]] does not stop the script with the bash of macOS)
         - bash run_wheel.sh || test "${IS_PR_BUILD}" != "True"  # [osx and py >= 312]
+        - call run_wheel.bat          # [win and py >= 312]
 
 about:
   home: https://graph-tool.skewed.de/
