@@ -6,6 +6,9 @@
 #include <cstdio>
 #include <malloc.h>
 #include <vector>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #ifdef __AVX512F__
 typedef __m512d vec;
@@ -55,9 +58,22 @@ __attribute__((noinline)) double spill(const double* p, int n)
     return s + o[0];
 }
 
+static bool supported()
+{
+#if defined(_WIN32) && defined(__AVX512F__)
+    return IsProcessorFeaturePresent(PF_AVX512F_INSTRUCTIONS_AVAILABLE);
+#elif defined(_WIN32)
+    return IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE);
+#elif defined(__AVX512F__)
+    return __builtin_cpu_supports("avx512f");
+#else
+    return __builtin_cpu_supports("avx2");
+#endif
+}
+
 int main()
 {
-    if (!__builtin_cpu_supports(sizeof(vec) == 64 ? "avx512f" : "avx2"))
+    if (!supported())
     {
         std::printf("not supported by this CPU, not tested\n");
         return 0;

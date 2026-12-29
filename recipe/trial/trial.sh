@@ -71,7 +71,8 @@ cairo_pypi()
 {
     local dir pyd
     dir=${out}/pypi
-    "${PYTHON}" -m pip install --no-deps --only-binary :all: --target "${dir}" pycairo || return 1
+    # (conda-build switches the access to PyPI off)
+    PIP_NO_INDEX=0 "${PYTHON}" -m pip install --no-deps --only-binary :all: --target "${dir}" pycairo || return 1
     pyd=$(ls "${dir}"/cairo/_cairo*.pyd)
     ls "${dir}" "${dir}"/cairo | head -60
     echo "exported functions of cairo: $(llvm-readobj --coff-exports "${pyd}" | grep -c 'Name: cairo_')"
