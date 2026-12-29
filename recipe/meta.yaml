@@ -1,5 +1,5 @@
-{% set version = "4.7" %}
-{% set sha1 = "7e45162df240638cd98bf48d122d55f65b46b125" %}
+{% set version = "4.8" %}
+{% set sha1 = "6932884d0d14b379e2accedaa14e4f4ca13b4a6f" %}
 {% set build = 0 %}
 
 package:
@@ -85,7 +85,7 @@ outputs:
         - zlib
         # zstd is not listed: it comes with libboost (iostreams), and listing
         # it would pin the runtime zstd to the newest version in host (1.6),
-        # which conflicts with python 3.14 and zstandard (built with 1.5)
+        # which conflicts with python 3.14 (built with 1.5)
         - liblzma-devel
         - tbb-devel
         - cairomm
@@ -97,7 +97,6 @@ outputs:
         - expat
         - scipy >=1.0
         - gmp
-        - zstandard
         - _x86_64-microarch-level {{ microarch_level }}  # [unix and x86_64 and microarch_level == 4]
 
     test:
@@ -135,6 +134,8 @@ outputs:
         - test                        # [microarch_level < 4]
       files:
         - run_test_suite.sh           # [microarch_level < 4]
+        - run_wheel.sh                # [osx]
+        - wheels/*                    # [osx]
       # The modules imported by the test suite (the last ones are also run
       # dependencies)
       requires:
@@ -148,8 +149,15 @@ outputs:
         - pycairo                     # [microarch_level < 4]
         - pygobject                   # [microarch_level < 4]
         - gtk3                        # [microarch_level < 4]
+        # tools for the conversion to a wheel
+        - llvm-tools                  # [osx]
+        - zstandard                   # [osx]
       commands:
         - bash run_test_suite.sh      # [microarch_level < 4]
+        # The wheel for pip; if it fails, only the builds of pull requests do,
+        # but not the release of the conda packages
+        # (test, since [[ ]] does not stop the script with the bash of macOS)
+        - bash run_wheel.sh || test "${IS_PR_BUILD}" != "True"  # [osx and py >= 312]
 
 about:
   home: https://graph-tool.skewed.de/

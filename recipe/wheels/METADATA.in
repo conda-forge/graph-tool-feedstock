@@ -1,0 +1,13 @@
+Metadata-Version: 2.1
+Name: graph-tool
+Version: @VERSION@
+Summary: An efficient Python module for the analysis of graphs
+Home-page: https://graph-tool.skewed.de
+Author: Tiago de Paula Peixoto
+Author-email: tiago@skewed.de
+License: LGPL-3.0-or-later
+Project-URL: Source, https://git.skewed.de/count0/graph-tool
+Requires-Python: >=3.12
+Requires-Dist: numpy
+Requires-Dist: scipy
+Requires-Dist: matplotlib
