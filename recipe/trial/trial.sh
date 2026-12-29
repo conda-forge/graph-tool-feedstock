@@ -133,6 +133,15 @@ suite()
     return ${r}
 }
 
+# The wheel for pip, which is stored with the packages (the folder "win-*")
+wheel()
+{
+    local bld
+    bld=$(dirname "$(dirname "${work}")")
+    "${PYTHON}" "$(cygpath -m "${RECIPE_DIR}")/wheels/run_win.py" \
+        "${PKG_VERSION}" "${bld}/win-wheels" "${work}/test"
+}
+
 step "environment" info
 step "standard library" program stl
 step "integers of 128 bits" program int128
@@ -170,6 +179,7 @@ if [ -f Makefile ]; then
 
     if [ ${#installed[@]} = ${#modules[@]} ]; then
         step "checks" "${PYTHON}" -X faulthandler "${here}/check.py"
+        step "wheel" wheel
         step "test suite" suite test_core.py test_util.py test_stats.py \
             test_draw.py test_centrality.py test_structure_cores.py \
             test_structure_polynomials.py test_generation.py test_flow.py \
