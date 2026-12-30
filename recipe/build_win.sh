@@ -57,6 +57,14 @@ for name in iostreams json regex context coroutine graph thread; do
     boost+=("--with-boost-${name}=boost_${name}")
 done
 
+# git writes the symbolic links of the source as text files that contain a path
+git ls-files -s | sed -n 's/^120000 [^\t]*\t//p' | while read -r link; do
+    target="$(dirname "${link}")/$(head -n 1 "${link}")"
+    if [ ! -L "${link}" ] && [ -f "${target}" ]; then
+        cp "${target}" "${link}"
+    fi
+done
+
 ./autogen.sh
 
 ./configure \
