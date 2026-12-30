@@ -93,12 +93,7 @@ compile()
 {
     local log="${out}/make-$1.log" left=$((deadline - SECONDS)) r
     [ ${left} -gt 60 ] || { echo "no time left"; return 1; }
-    # The largest module is compiled with less optimization, since the job may
-    # only take six hours in total (this does not measure the performance)
-    local flags=()
-    [ "$1" = graph_tool_inference ] &&
-        flags=("CXXFLAGS=$(sed -n 's/^CXXFLAGS = //p' Makefile) -O1")
-    timeout ${left} make -k V=1 -j "${CPU_COUNT}" "lib$1.la" "${flags[@]}" \
+    timeout ${left} make -k V=1 -j "${CPU_COUNT}" "lib$1.la" \
         EXTRA_CXXFLAGS="-ferror-limit=8 -fno-color-diagnostics" > "${log}" 2>&1
     r=$?
     echo "compiled: $(grep -c '^libtool: .* -c ' "${log}"), failed: $(grep -c '^make.*Error' "${log}"), warnings: $(grep -c 'warning:' "${log}")"
@@ -131,9 +126,11 @@ import_module()
 suite()
 {
     cd "${work}/test" || return 1
-    OMP_WAIT_POLICY=passive GT_TEST_PROFILE=ci timeout 2400 "${PYTHON}" -m pytest \
-        -n "${CPU_COUNT}" --threads=1,2 "$@" 2>&1 | tee "${out}/pytest.log" | tail -n 150
-    local r=${PIPESTATUS[0]}
+    OMP_WAIT_POLICY=passive GT_TEST_PROFILE=ci timeout 5400 "${PYTHON}" -m pytest \
+        -v -n "${CPU_COUNT}" --threads=1,2 "$@" > "${out}/pytest.log" 2>&1
+    local r=$?
+    grep -E '^\[gw[0-9]+\].* (FAILED|ERROR) ' "${out}/pytest.log"
+    tail -n 300 "${out}/pytest.log"
     cd "${work}"
     return ${r}
 }
@@ -186,10 +183,7 @@ if [ -f Makefile ]; then
     if [ ${#installed[@]} = ${#modules[@]} ]; then
         step "checks" "${PYTHON}" -X faulthandler "${here}/check.py"
         step "wheel" wheel
-        step "test suite" suite test_core.py test_util.py test_stats.py \
-            test_draw.py test_centrality.py test_structure_cores.py \
-            test_structure_polynomials.py test_generation.py test_flow.py \
-            test_inference_partitions.py
+        step "test suite" suite
     fi
 fi
 
