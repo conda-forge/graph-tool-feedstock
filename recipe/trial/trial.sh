@@ -178,8 +178,9 @@ if [ -f Makefile ]; then
     [ -f .libs/libgt_pycairo_aux.pyd ] &&
         step "install pycairo_aux" install_library gt_pycairo_aux
 
+    # (the library of the layouts belongs to graph_tool.draw)
     for m in "${installed[@]}"; do
-        step "import ${m}" import_module "${m}"
+        [ "${m}" = layout ] || step "import ${m}" import_module "${m}"
     done
 
     if [ ${#installed[@]} = ${#modules[@]} ]; then
