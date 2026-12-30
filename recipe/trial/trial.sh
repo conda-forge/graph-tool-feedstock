@@ -87,13 +87,18 @@ configure()
 }
 
 # Compiles a library, up to the time limit of the job, and lists the errors
-deadline=$((SECONDS + ${TRIAL_MINUTES:-270} * 60))
+deadline=$((SECONDS + ${TRIAL_MINUTES:-290} * 60))
 
 compile()
 {
     local log="${out}/make-$1.log" left=$((deadline - SECONDS)) r
     [ ${left} -gt 60 ] || { echo "no time left"; return 1; }
-    timeout ${left} make -k V=1 -j "${CPU_COUNT}" "lib$1.la" \
+    # The largest module is compiled with less optimization, since the job may
+    # only take six hours in total (this does not measure the performance)
+    local flags=()
+    [ "$1" = graph_tool_inference ] &&
+        flags=("CXXFLAGS=$(sed -n 's/^CXXFLAGS = //p' Makefile) -O1")
+    timeout ${left} make -k V=1 -j "${CPU_COUNT}" "lib$1.la" "${flags[@]}" \
         EXTRA_CXXFLAGS="-ferror-limit=8 -fno-color-diagnostics" > "${log}" 2>&1
     r=$?
     echo "compiled: $(grep -c '^libtool: .* -c ' "${log}"), failed: $(grep -c '^make.*Error' "${log}"), warnings: $(grep -c 'warning:' "${log}")"
