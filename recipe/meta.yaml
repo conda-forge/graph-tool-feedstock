@@ -56,6 +56,7 @@ outputs:
       ignore_run_exports_from:
         - pycairo
         - cairomm
+        - libpng
         - glib
     requirements:
       build:
@@ -91,6 +92,7 @@ outputs:
         - liblzma-devel
         - tbb-devel
         - cairomm
+        - libpng
         - pycairo
         - glib
       run:
@@ -117,6 +119,7 @@ outputs:
         # to ensure that the runtime dependencies are properly pinned.
         - python
         - cairomm
+        - libpng
         - pycairo
         - glib
       run:
