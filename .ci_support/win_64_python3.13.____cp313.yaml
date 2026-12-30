@@ -1,0 +1,46 @@
+c_compiler:
+- vs
+c_compiler_version:
+- '2026'
+c_stdlib:
+- vs
+channel_sources:
+- conda-forge
+channel_targets:
+- conda-forge main
+cxx_compiler:
+- vs
+cxx_compiler_version:
+- '2026'
+expat:
+- '2'
+gdk_pixbuf:
+- '2'
+github_actions_labels:
+- namespace-profile-16cpu-on-win-64
+glib:
+- '2'
+gmp:
+- '6'
+libboost_devel:
+- '1.90'
+libboost_python_devel:
+- '1.90'
+liblzma_devel:
+- '5'
+microarch_level:
+- '1'
+numpy:
+- '2'
+pin_run_as_build:
+  python:
+    min_pin: x.x
+    max_pin: x.x
+python:
+- 3.13.* *_cp313
+target_platform:
+- win-64
+tbb_devel:
+- '2023'
+zlib:
+- '1'

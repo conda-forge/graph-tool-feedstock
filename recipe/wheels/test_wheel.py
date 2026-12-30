@@ -42,6 +42,8 @@ def loaded_libraries():
         dyld._dyld_get_image_name.restype = ctypes.c_char_p
         return {dyld._dyld_get_image_name(i).decode()
                 for i in range(dyld._dyld_image_count())}
+    if sys.platform == "win32":
+        return set()
     with open("/proc/self/maps") as f:
         return {line.split()[-1] for line in f if ".so" in line}
 
@@ -95,9 +97,11 @@ else:
 # generators (Boost.Coroutine)
 assert sum(1 for _ in gt.all_shortest_paths(g, 0, 50)) > 0
 
-# only one copy of cairo, either the user's or the private one
+# only one copy of cairo, either the user's or the private one (on Windows,
+# pycairo contains its own copy, which cannot be used by others)
 libs = loaded_libraries()
-assert sum("libcairo." in os.path.basename(lib) for lib in libs) == 1, libs
+if sys.platform != "win32":
+    assert sum("libcairo." in os.path.basename(lib) for lib in libs) == 1, libs
 
 if sys.platform == "linux":
     # all libraries have the same level

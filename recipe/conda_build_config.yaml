@@ -3,10 +3,11 @@ microarch_level:
   - 3  # [unix and x86_64]
   - 4  # [unix and x86_64]
 
-github_actions_labels:                # [unix]
+github_actions_labels:
 - blacksmith-16vcpu-ubuntu-2404       # [linux64]
 - blacksmith-16vcpu-ubuntu-2404-arm   # [linux and aarch64]
 - blacksmith-12vcpu-macos-latest      # [osx]
+- namespace-profile-16cpu-on-win-64   # [win]
 
 c_compiler:             # [osx]
   - clang               # [osx]
@@ -14,6 +15,13 @@ cxx_compiler:           # [osx]
   - clangxx             # [osx]
 cxx_compiler_version:   # [osx]
   - 22                  # [osx]
+
+# The standard library of Visual Studio has <flat_map> only since the version
+# 14.51 of the build tools
+c_compiler_version:     # [win]
+  - 2026                # [win]
+cxx_compiler_version:   # [win]
+  - 2026                # [win]
 
 c_stdlib:
   - sysroot                    # [linux]

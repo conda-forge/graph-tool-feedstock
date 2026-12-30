@@ -7,25 +7,27 @@ package:
   version: "{{ version }}"
 
 source:
-  fn: graph-tool-{{ version }}.tar.bz2
-  url: https://downloads.skewed.de/graph-tool/graph-tool-{{ version }}.tar.bz2
-  sha1: {{ sha1 }}
+  # TEMPORARY: the branch with the changes for Windows
+  git_url: https://git.skewed.de/count0/graph-tool.git
+  git_rev: windows
 
   patches:
     # Don't let configure test the python configuration via a test module;
     # it fails to link because we don't include -lpython in LDFLAGS.
-    - patches/no-check-python-link.patch
+    # (None of the patches are needed on Windows.)
+    - patches/no-check-python-link.patch  # [not win]
 
     # Don't use autotools to detect and test boost-python.
-    - patches/skip-boost-python-config.patch
+    - patches/skip-boost-python-config.patch  # [not win]
 
     # When cross-compiling, don't let configure run a CGAL test program.
     # Just trust the location we pass via --with-cgal
     #- patches/skip-cgal-check.patch  # [build_platform != target_platform]
-    - patches/skip-cgal-check.patch
+    - patches/skip-cgal-check.patch  # [not win]
 
 build:
-  skip: true  # [win]
+  # TEMPORARY: only one build
+  skip: true  # [not win or py != 314]
   skip: true  # [osx and x86_64]
   # There seems to be a problem with boost 1.90 and aarch64; skip for the time being
   skip: true  # [linux and aarch64]
@@ -47,7 +49,8 @@ build:
 
 outputs:
   - name: graph-tool-base
-    script: build_base.sh
+    script: build_base.sh   # [not win]
+    script: build_base.bat  # [win]
     build:
       # In the 'graph-tool-base' package ignore run_exports for drawing dependencies,
       # but respect them in the 'graph-tool' package (see below).
@@ -61,12 +64,26 @@ outputs:
         - cross-python_{{ target_platform }}     # [build_platform != target_platform]
         - numpy                                  # [build_platform != target_platform]
         - pycairo                                # [build_platform != target_platform]
-        - make
-        - libtool
-        - autoconf
-        - automake
-        - gnuconfig
-        - pkg-config
+        - make                                   # [not win]
+        - libtool                                # [not win]
+        - autoconf                               # [not win]
+        - automake                               # [not win]
+        - gnuconfig                              # [not win]
+        - pkg-config                             # [not win]
+        # On Windows, clang uses the headers and libraries of Visual Studio
+        - {{ compiler("c") }}      # [win]
+        - {{ compiler("cxx") }}    # [win]
+        - {{ stdlib("c") }}        # [win]
+        - clangxx 22.1.*           # [win]
+        - lld                      # [win]
+        - llvm-tools               # [win]
+        - m2-base                  # [win]
+        - m2-autoconf              # [win]
+        - m2-automake-wrapper      # [win]
+        - m2-libtool               # [win]
+        - m2-make                  # [win]
+        - m2-patch                 # [win]
+        - m2-pkgconf               # [win]
         - gxx_linux-64 >=15.2      # [linux]
         - {{ stdlib("c") }}        # [linux]
         - clangxx >=22.1.8         # [osx]        
@@ -88,9 +105,17 @@ outputs:
         # which conflicts with python 3.14 (built with 1.5)
         - liblzma-devel
         - tbb-devel
+        - llvm-openmp  # [win]
         - cairomm
         - pycairo
         - glib
+        # TEMPORARY: for the tests of the trial, which run in the build
+        - pip               # [win]
+        - pytest            # [win]
+        - pytest-xdist      # [win]
+        - hypothesis        # [win]
+        - matplotlib-base   # [win]
+        - delvewheel        # [win]
       run:
         - python
         - llvm-openmp  # [osx]
@@ -101,10 +126,10 @@ outputs:
 
     test:
       files:
-        - test_base_deps.sh            # [microarch_level < 4]
+        - test_base_deps.sh            # [not win and microarch_level < 4]
         - test_base_imports.py         # [microarch_level < 4]
       commands:
-        - bash test_base_deps.sh       # [microarch_level < 4]
+        - bash test_base_deps.sh       # [not win and microarch_level < 4]
         - python test_base_imports.py  # [microarch_level < 4]
 
   - name: graph-tool
@@ -133,9 +158,11 @@ outputs:
       source_files:
         - test                        # [microarch_level < 4]
       files:
-        - run_test_suite.sh           # [microarch_level < 4]
+        - run_test_suite.sh           # [not win and microarch_level < 4]
+        - run_test_suite.bat          # [win]
         - run_wheel.sh                # [osx]
-        - wheels/*                    # [osx]
+        - run_wheel.bat               # [win]
+        - wheels/*                    # [osx or win]
       # The modules imported by the test suite (the last ones are also run
       # dependencies)
       requires:
@@ -152,12 +179,15 @@ outputs:
         # tools for the conversion to a wheel
         - llvm-tools                  # [osx]
         - zstandard                   # [osx]
+        - delvewheel                  # [win]
       commands:
-        - bash run_test_suite.sh      # [microarch_level < 4]
+        - bash run_test_suite.sh      # [not win and microarch_level < 4]
+        - call run_test_suite.bat     # [win]
         # The wheel for pip; if it fails, only the builds of pull requests do,
         # but not the release of the conda packages
         # (test, since [[ ]] does not stop the script with the bash of macOS)
         - bash run_wheel.sh || test "${IS_PR_BUILD}" != "True"  # [osx and py >= 312]
+        - call run_wheel.bat          # [win and py >= 312]
 
 about:
   home: https://graph-tool.skewed.de/

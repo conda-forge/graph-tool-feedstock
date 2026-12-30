@@ -18,8 +18,8 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-"""Common parts of the wheels for GNU/Linux (pack_linux.py) and macOS
-(convert_osx.py, in the feedstock of conda-forge)."""
+"""Common parts of the wheels for GNU/Linux (pack_linux.py), macOS, and Windows
+(convert_osx.py and convert_win.py, in the feedstock of conda-forge)."""
 
 import base64
 import csv
@@ -97,7 +97,7 @@ def pack(root, output, version, tag):
             dirs.sort()
             for name in sorted(files):
                 src = os.path.join(folder, name)
-                rel = os.path.relpath(src, root)
+                rel = os.path.relpath(src, root).replace(os.sep, "/")
                 if rel == record_name:
                     continue
                 with open(src, "rb") as f:
