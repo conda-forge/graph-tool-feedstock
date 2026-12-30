@@ -34,6 +34,7 @@ LLVM, on GNU/Linux or macOS.
 
 import glob
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -43,6 +44,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -60,6 +63,7 @@ CHANNEL = "https://conda.anaconda.org/conda-forge/"
 PLATFORM = "macosx_11_0_arm64"
 SYSTEM = ("/usr/lib/", "/System/")
 CAIRO = "libcairo.2.dylib"
+ATTEMPTS = 6
 
 
 def tool(*args):
@@ -67,9 +71,30 @@ def tool(*args):
                           text=True).stdout
 
 
+def download(url):
+    """Return the contents of ``url``.
+
+    Errors of the server or of the connection are often temporary, and a build
+    takes too long to be lost because of them, so the download is repeated
+    after increasing times (10 s to 160 s).
+    """
+    for attempt in range(ATTEMPTS):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException) as e:
+            if (attempt == ATTEMPTS - 1 or
+                (isinstance(e, urllib.error.HTTPError) and
+                 e.code < 500 and e.code not in (408, 429))):
+                raise
+            wait = 10 * 2 ** attempt
+            print(f"{url}: {e!r}, trying again in {wait} s", flush=True)
+            time.sleep(wait)
+
+
 def list_files(name):
-    with urllib.request.urlopen(API.format(name), timeout=120) as r:
-        return [f for f in json.load(r) if f["basename"].endswith(".conda")]
+    return [f for f in json.loads(download(API.format(name)))
+            if f["basename"].endswith(".conda")]
 
 
 def unpack(path, folder):
@@ -84,14 +109,12 @@ def unpack(path, folder):
 
 def fetch(entry, folder):
     """Download a conda package, check it and unpack it into ``folder``."""
+    data = download(CHANNEL + entry["basename"])
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise RuntimeError(f"{entry['basename']}: wrong checksum")
     path = folder + ".conda"
-    with (urllib.request.urlopen(CHANNEL + entry["basename"],
-                                 timeout=120) as r,
-          open(path, "wb") as f):
-        shutil.copyfileobj(r, f)
-    with open(path, "rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != entry["sha256"]:
-            raise RuntimeError(f"{entry['basename']}: wrong checksum")
+    with open(path, "wb") as f:
+        f.write(data)
     unpack(path, folder)
     os.remove(path)
     print("fetched", entry["basename"], flush=True)
