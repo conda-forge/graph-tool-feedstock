@@ -57,13 +57,24 @@ for name in iostreams json regex context coroutine graph thread; do
     boost+=("--with-boost-${name}=boost_${name}")
 done
 
-# git writes the symbolic links of the source as text files that contain a path
-git ls-files -s | sed -n 's/^120000 [^\t]*\t//p' | while read -r link; do
-    target="$(dirname "${link}")/$(head -n 1 "${link}")"
-    if [ ! -L "${link}" ] && [ -f "${target}" ]; then
-        cp "${target}" "${link}"
+# git writes the symbolic links of the source as text files that contain a
+# relative path, without a line break (git itself does not work here)
+{ set +x; } 2> /dev/null
+shopt -s globstar
+links=0
+
+for link in doc/_templates/**/*.rst src/graph/**/*.{cc,hh}; do
+    if [ -L "${link}" ] || read -r target < "${link}"; then
+        continue
+    fi
+    if [[ "${target}" =~ ^\.\.?/[^\ ]+$ && -f "${link%/*}/${target}" ]]; then
+        cp "${link%/*}/${target}" "${link}"
+        links=$((links + 1))
     fi
 done
+
+echo "symbolic links replaced: ${links}"
+set -x
 
 ./autogen.sh
 
