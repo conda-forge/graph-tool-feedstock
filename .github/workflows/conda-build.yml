@@ -288,7 +288,7 @@ jobs:
             os: windows
             pagefile_size: 10
             resize_partitions: False
-            runs_on: ['windows-2025-vs2026']
+            runs_on: ['namespace-profile-16cpu-on-win-64']
             tools_install_dir: D:\Miniforge
           - CONFIG: win_64_python3.12.____cpython
             CONFIG_SHORT: win_64_python3.12.____cpython
@@ -301,7 +301,7 @@ jobs:
             os: windows
             pagefile_size: 10
             resize_partitions: False
-            runs_on: ['windows-2025-vs2026']
+            runs_on: ['namespace-profile-16cpu-on-win-64']
             tools_install_dir: D:\Miniforge
           - CONFIG: win_64_python3.13.____cp313
             CONFIG_SHORT: win_64_python3.13.____cp313
@@ -314,7 +314,7 @@ jobs:
             os: windows
             pagefile_size: 10
             resize_partitions: False
-            runs_on: ['windows-2025-vs2026']
+            runs_on: ['namespace-profile-16cpu-on-win-64']
             tools_install_dir: D:\Miniforge
           - CONFIG: win_64_python3.14.____cp314
             CONFIG_SHORT: win_64_python3.14.____cp314
@@ -327,7 +327,7 @@ jobs:
             os: windows
             pagefile_size: 10
             resize_partitions: False
-            runs_on: ['windows-2025-vs2026']
+            runs_on: ['namespace-profile-16cpu-on-win-64']
             tools_install_dir: D:\Miniforge
           - CONFIG: win_64_python3.15.____cp315
             CONFIG_SHORT: win_64_python3.15.____cp315
@@ -340,7 +340,7 @@ jobs:
             os: windows
             pagefile_size: 10
             resize_partitions: False
-            runs_on: ['windows-2025-vs2026']
+            runs_on: ['namespace-profile-16cpu-on-win-64']
             tools_install_dir: D:\Miniforge
     steps:
 

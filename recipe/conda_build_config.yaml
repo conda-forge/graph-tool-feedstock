@@ -7,7 +7,7 @@ github_actions_labels:
 - blacksmith-16vcpu-ubuntu-2404       # [linux64]
 - blacksmith-16vcpu-ubuntu-2404-arm   # [linux and aarch64]
 - blacksmith-12vcpu-macos-latest      # [osx]
-- windows-2025-vs2026                 # [win]
+- namespace-profile-16cpu-on-win-64   # [win]
 
 c_compiler:             # [osx]
   - clang               # [osx]

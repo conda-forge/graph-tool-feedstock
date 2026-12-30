@@ -17,7 +17,7 @@ expat:
 gdk_pixbuf:
 - '2'
 github_actions_labels:
-- windows-2025-vs2026
+- namespace-profile-16cpu-on-win-64
 glib:
 - '2'
 gmp:
@@ -44,5 +44,3 @@ tbb_devel:
 - '2023'
 zlib:
 - '1'
-zstd:
-- '1.5'
