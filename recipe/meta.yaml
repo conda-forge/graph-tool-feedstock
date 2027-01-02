@@ -6,10 +6,12 @@ package:
   name: graph-tool-suite
   version: "{{ version }}"
 
+# For testing the CI: the current master branch of the git repository, instead
+# of the release tarball (the build runs autogen.sh)
 source:
-  fn: graph-tool-{{ version }}.tar.bz2
-  url: https://downloads.skewed.de/graph-tool/graph-tool-{{ version }}.tar.bz2
-  sha1: {{ sha1 }}
+  git_url: https://git.skewed.de/count0/graph-tool.git
+  git_rev: master
+  git_depth: 1
 
   patches:
     # Don't let configure test the python configuration via a test module;
@@ -54,6 +56,7 @@ outputs:
       ignore_run_exports_from:
         - pycairo
         - cairomm
+        - libpng
         - glib
     requirements:
       build:
@@ -89,6 +92,7 @@ outputs:
         - liblzma-devel
         - tbb-devel
         - cairomm
+        - libpng
         - pycairo
         - glib
       run:
@@ -115,6 +119,7 @@ outputs:
         # to ensure that the runtime dependencies are properly pinned.
         - python
         - cairomm
+        - libpng
         - pycairo
         - glib
       run:
